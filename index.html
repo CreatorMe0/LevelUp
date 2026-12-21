@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Level Up · Pokémon Study Tracker</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2e9e5b">
+<style>
+:root{--bg:#f4f8f1;--card:#fff;--text:#1d2b1f;--muted:#5d6f60;--ac:#2e9e5b;--ac2:#1f7a43;--line:#dbe6d8;--bad:#c0392b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
+@media (prefers-color-scheme:dark){:root{--bg:#121a14;--card:#1b261e;--text:#e6f0e8;--muted:#98ab9c;--ac:#4ccf84;--ac2:#7fe3a8;--line:#2c3b30}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.4}
+main{max-width:520px;margin:0 auto;padding:14px 14px calc(88px + env(safe-area-inset-bottom,0px))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
+h1{font-size:1.05rem;margin:0 0 10px;color:var(--ac2)}
+.sub{color:var(--muted);font-size:.85rem}
+.hero{text-align:center}.mon{font-size:64px;line-height:1}.stage{font-weight:800;font-size:1.25rem}
+.bar{height:12px;background:var(--line);border-radius:99px;overflow:hidden;margin:8px 0 4px}
+.bar>div{height:100%;background:var(--ac);width:0;transition:width .4s}
+.row{display:flex;justify-content:space-between;gap:8px;font-size:.85rem}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.stat{background:var(--bg);border-radius:12px;padding:10px;text-align:center}
+.stat b{display:block;font-size:1.1rem}.stat span{font-size:.75rem;color:var(--muted)}
+label{display:block;font-size:.8rem;color:var(--muted);margin:10px 0 4px}
+select,input[type=text],input[type=number],input[type=date],textarea{width:100%;font:inherit;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text)}
+textarea{font-size:.8rem}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.chk{display:flex;align-items:center;gap:8px;margin-top:12px;color:var(--text);font-size:.95rem}.chk input{width:20px;height:20px}
+button{font:inherit;border:0;border-radius:12px;padding:12px 14px;background:var(--ac);color:#fff;font-weight:700;width:100%;margin-top:12px;cursor:pointer}
+button.g{background:transparent;color:var(--muted);border:1px solid var(--line);font-weight:600}
+button.sm{width:auto;margin:0;padding:6px 10px;font-size:.8rem}
+button.arm{background:var(--bad);color:#fff;border-color:var(--bad)}
+.pv{text-align:center;font-weight:700;color:var(--ac2);margin-top:10px}
+.rec{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line)}
+.rec .t{flex:1;min-width:0;font-size:.9rem}.rec .t div{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.xp{font-weight:700;color:var(--ac2);white-space:nowrap}
+.dh{font-size:.8rem;font-weight:700;color:var(--muted);margin-top:12px}
+.bad{color:var(--bad);font-size:.8rem}
+.hide{display:none!important}
+.nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);z-index:5}
+.tab{flex:1;margin:0;border-radius:0;background:transparent;color:var(--muted);font-size:.72rem;padding:8px 2px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.tab span{font-size:1.25rem;line-height:1}.tab.on{color:var(--ac2)}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:20;padding:16px;overflow:auto}
+.ovc{background:var(--card);border:2px solid var(--ac);border-radius:22px;padding:22px 18px;text-align:center;max-width:380px;width:100%;max-height:100%;overflow:auto}
+.ovE{font-size:70px;line-height:1.1}.ovT{font-size:1.3rem;font-weight:800;color:var(--ac2);margin-top:6px}
+.pk{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.pk button{margin:0;background:var(--bg);color:var(--text);border:2px solid var(--line);padding:8px 2px;font-size:.78rem;font-weight:600}
+.pk button span{display:block;font-size:1.8rem}.pk button.on{border-color:var(--ac);background:var(--card)}
+.toast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ac2);color:#fff;padding:10px 16px;border-radius:99px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s;z-index:30}
+.toast.on{opacity:1}
+.lb{display:flex;gap:10px;padding:6px 0;border-top:1px solid var(--line);font-size:.9rem}.lb b{flex:1}
+.seg{display:flex;gap:6px;margin-bottom:10px}.seg button{margin:0;padding:8px;font-size:.85rem;background:var(--bg);color:var(--muted);border:1px solid var(--line);font-weight:600}.seg button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+:root{--c1:#2e9e5b;--c2:#3b82f6;--c3:#f59e0b;--wn:#b45309}@media (prefers-color-scheme:dark){:root{--c1:#4ccf84;--c2:#60a5fa;--c3:#fbbf24;--wn:#fbbf24}}
+svg.ch{width:100%;height:auto;display:block}svg.ch text{fill:var(--muted);font-size:9px;font-family:inherit}svg.ch .gl{stroke:var(--line)}svg.ch .tg{stroke:var(--wn);stroke-width:1.2;stroke-dasharray:4 3}
+.lg{display:flex;flex-wrap:wrap;gap:10px;font-size:.78rem;color:var(--muted);margin:6px 0}.lg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px}
+.mix{display:flex;align-items:center;gap:8px;font-size:.85rem;margin-top:8px}.mix .nm{flex:0 0 42%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mix .mb{flex:1;height:8px;background:var(--line);border-radius:99px;overflow:hidden}.mix .mb div{height:100%;background:var(--ac)}.mix .mv{min-width:64px;text-align:right;color:var(--muted)}
+.h3{font-size:.85rem;font-weight:700;margin:16px 0 4px}
+</style>
+</head>
+<body>
+<main>
+<div id="vHome">
+  <section class="card hero"><div class="mon" id="mon"></div><div class="stage" id="stage"></div><div class="sub" id="lvl"></div>
+    <div class="bar"><div id="lb"></div></div><div class="row"><span id="lt"></span><span id="ln"></span></div></section>
+  <section class="card"><h1>Next evolution</h1><div class="bar"><div id="eb"></div></div>
+    <div class="row"><span id="et"></span><span id="ep"></span></div>
+    <button id="chooseEvo" class="hide">Choose your evolution</button>
+    <div class="grid"><div class="stat"><b id="tot">0</b><span>Total XP</span></div><div class="stat"><b id="dl">0</b><span>Days to exam</span></div>
+    <div class="stat"><b id="pc">0</b><span>XP/day for final form</span></div><div class="stat"><b id="td">0</b><span>XP today</span></div></div>
+    <div class="sub" id="dateline" style="text-align:center;margin-top:10px"></div></section>
+</div>
+
+<div id="vAdd" class="hide">
+  <section class="card"><h1>Add a record</h1>
+    <label for="task">Task</label><select id="task"></select>
+    <div class="two"><div><label for="qty">Quantity</label><input id="qty" type="number" min="1" value="1" inputmode="numeric"></div>
+    <div><label for="date">Date</label><input id="date" type="date"></div></div>
+    <label for="topic">Subject / topic</label><input id="topic" type="text" placeholder="e.g. Physics unit 2" autocomplete="off">
+    <label class="chk"><input id="net" type="checkbox"><span id="netLbl">Exam-specific (2x XP)</span></label>
+    <div class="pv" id="pv">+0 XP</div><button id="add">Add XP</button></section>
+  <section class="card"><h1>Bulk paste</h1>
+    <div class="sub">Paste many lines, one record per line, comma or tab separated (rows copied from a sheet work). Any order is fine: date, subject, task, quantity, yes/no for exam-specific. Records are sorted by date for you.</div>
+    <textarea id="bulk" rows="6" placeholder="2026-12-08, Physics unit 2, Same-day revision, 8, no&#10;09/12/2026, Maths ch 3, PYQ, 12, yes"></textarea>
+    <button id="chk" class="g">Check lines</button><div id="bprev"></div><button id="badd" class="hide"></button></section>
+</div>
+
+<div id="vIns" class="hide"><section class="card"><h1>Insights</h1>
+  <div class="seg"><button id="mWeek" class="on">Weekly</button><button id="mMonth">Monthly</button></div>
+  <div class="grid" id="istats" style="margin-top:0"></div><div class="sub" id="proj" style="margin-top:10px"></div>
+  <div class="h3" id="chartTitle"></div><svg class="ch" id="chart" viewBox="0 0 320 180" role="img" aria-label="XP by period"></svg>
+  <div class="lg"><span><i style="background:var(--c1)"></i>Study</span><span><i style="background:var(--c2)"></i>Practice</span><span><i style="background:var(--c3)"></i>Mocks &amp; big tasks</span><span>- - needed pace</span></div>
+  <div class="h3" id="mixTitle"></div><div id="mix"></div></section></div>
+
+<div id="vRec" class="hide"><section class="card"><h1>Records</h1>
+  <input id="srch" type="text" placeholder="Search subject or task" autocomplete="off"><div id="rl"></div></section></div>
+
+<div id="vMore" class="hide">
+  <section class="card"><h1>Settings</h1>
+    <label for="sName">Display name</label><input id="sName" type="text" maxlength="20">
+    <label for="sExam">Exam name</label><input id="sExam" type="text" maxlength="40">
+    <label for="sDate">Exam date</label><input id="sDate" type="date"><button id="sSave">Save settings</button></section>
+  <section class="card"><h1>Leaderboard (optional)</h1><div class="sub" id="lbNote"></div><div id="lbList"></div>
+    <button id="lbJoin" class="g">Join leaderboard</button><button id="lbRef" class="g hide">Refresh</button><button id="lbLeave" class="g hide">Leave leaderboard</button></section>
+  <section class="card"><h1>Backup</h1><div class="sub">All your data lives on this device only. Save a backup now and then.</div>
+    <textarea id="bk" rows="3" placeholder="Backup text appears here. Paste a backup here to restore."></textarea>
+    <div class="two"><button id="bCopy">Copy backup</button><button id="bFile" class="g">Download file</button></div>
+    <button id="bRest" class="g">Restore (replaces current data)</button></section>
+  <section class="card"><h1>Start over</h1><div class="sub">Deletes everything on this device and lets you pick a new starter.</div><button id="reset" class="g">Reset everything</button></section>
+</div>
+</main>
+
+<nav class="nav"><button class="tab on" data-v="vHome"><span>🏠</span>Home</button><button class="tab" data-v="vAdd"><span>➕</span>Add</button><button class="tab" data-v="vIns"><span>📊</span>Insights</button><button class="tab" data-v="vRec"><span>📖</span>Records</button><button class="tab" data-v="vMore"><span>⚙️</span>More</button></nav>
+<div class="ov hide" id="ov"><div class="ovc" id="ovc"></div></div><div class="toast" id="toast"></div>
+
+<script>
+(function(){
+// Optional leaderboard: paste a Firebase Realtime Database URL (no trailing slash) to switch it on. See setup notes.
+var BOARD_URL="";
+var KEY="lvlup-tracker-v1";
+var TASKS=[["Read full school/college topic",3,/read|study/],["Make notes",5,/note/],["Same-day revision",5,/revis/],["Practice question",1,/practice|question|mcq|problem/],["PYQ (previous year question)",3,/pyq|previous/],["Assignment / written work",10,/assign|file|written|submission/],["Full mock test",40,/mock/],["Complete chapter under deadline",100,/chapter|deadline/]];
+var ORDER=[6,7,5,4,2,1,3,0];
+var EV={vaporeon:["Vaporeon","💧"],jolteon:["Jolteon","⚡"],flareon:["Flareon","🔥"],espeon:["Espeon","🔮"],umbreon:["Umbreon","🌙"],leafeon:["Leafeon","🍃"],glaceon:["Glaceon","❄️"],sylveon:["Sylveon","🎀"]};
+var POK={
+snivy:[["Snivy","🌿",1],["Servine","🍃",16],["Serperior","🐍",36]],
+bulbasaur:[["Bulbasaur","🌱",1],["Ivysaur","🌿",16],["Venusaur","🌺",32]],
+charmander:[["Charmander","🦎",1],["Charmeleon","🔥",16],["Charizard","🐉",36]],
+squirtle:[["Squirtle","🐢",1],["Wartortle","🌊",16],["Blastoise","🛡️",36]],
+torchic:[["Torchic","🐥",1],["Combusken","🐔",16],["Blaziken","🥋",36]],
+pichu:[["Pichu","🐣",1],["Pikachu","⚡",16],["Raichu","🌩️",36]],
+eevee:[["Eevee","🦊",1],["Evolution","✨",30]]};
+var $=function(i){return document.getElementById(i)};
+function need(n){return n<2?0:Math.max(0,Math.floor(1.2*n*n*n-15*n*n+100*n-140))}
+function lvOf(x){var l=1;while(l<100&&x>=need(l+1))l++;return l}
+function p2(n){return String(n).padStart(2,"0")}
+function iso(d){return d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate())}
+function fmt(n){return Math.round(n).toLocaleString("en-US")}
+function pd(s){return new Date(s+"T12:00:00")}
+function fd(d){return d.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short",year:"numeric"})}
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function toast(t){var e=$("toast");e.textContent=t;e.className="toast on";setTimeout(function(){e.className="toast"},1700)}
+
+var S;
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||!Array.isArray(S.logs))S={logs:[],setup:null,board:null};
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function total(){return S.logs.reduce(function(a,l){return a+l.xp},0)}
+function baseStages(){
+  if(S.setup.poke==="custom"){var c=S.setup.custom,L=c.length===3?[1,16,36]:[1,30],E=["⭐","🌟","💫"];return c.map(function(n,i){return [n,E[i],L[i]]})}
+  return POK[S.setup.poke].slice();
+}
+function finXP(I){return I.st.length===1?need(36):need(I.fin[2])}
+function info(lv){
+  var st=baseStages(),eev=S.setup.poke==="eevee";
+  if(eev&&S.setup.evo){var e=EV[S.setup.evo];st[1]=[e[0],e[1],30]}
+  var i=0,pend=false;st.forEach(function(x,k){if(lv>=x[2])i=k});
+  if(eev&&!S.setup.evo&&i===1){i=0;pend=true}
+  return {st:st,i:i,cur:st[i],next:st[i+1]||null,pend:pend,fin:st[st.length-1]};
+}
+
+// ---------- modal ----------
+function modal(nodes){var c=$("ovc");c.textContent="";nodes.forEach(function(n){c.appendChild(n)});$("ov").className="ov"}
+function closeModal(){$("ov").className="ov hide"}
+function msg(emoji,title,text,evo){
+  var e=el("div","ovE",emoji);if(evo)e.style.animation="p 1s ease-in-out 3";
+  var b=el("button",null,"Continue");b.onclick=closeModal;
+  modal([e,el("div","ovT",title),el("p",null,text),b]);
+}
+function chooseEvo(then){
+  var g=el("div","pk");
+  Object.keys(EV).forEach(function(k){var b=el("button");b.appendChild(el("span",null,EV[k][1]));b.appendChild(document.createTextNode(EV[k][0]));
+    b.onclick=function(){S.setup.evo=k;save();render();sync();msg(EV[k][1]+"✨","Congratulations!","Your Eevee evolved into "+EV[k][0]+"!",true)};g.appendChild(b)});
+  modal([el("div","ovE","🦊✨"),el("div","ovT","What? Eevee is evolving!"),el("p",null,"Choose which evolution you want."),g]);
+}
+function celebrate(sb,sa,lb,la,gained){
+  if(sa.pend&&!sb.pend){chooseEvo();return}
+  if(sa.i>sb.i){msg(sa.cur[1]+"✨","What? "+sb.cur[0]+" is evolving!","Congratulations! Your "+sb.cur[0]+" evolved into "+sa.cur[0]+"!"+(!sa.next?" Final form reached. Keep going till exam day.":""),true);return}
+  if(la>lb){msg(sa.cur[1],"Level up!",sa.cur[0]+" grew "+(la-lb>1?"from Lv "+lb+" to Lv "+la:"to Lv "+la)+"! (+"+gained+" XP)");return}
+  toast("+"+gained+" XP");
+}
+
+// ---------- render ----------
+function render(){
+  if(!S.setup)return;
+  var t=total(),lv=lvOf(t),I=info(lv),cu=need(lv),nx=need(lv+1);
+  $("mon").textContent=I.cur[1];$("stage").textContent=I.cur[0];$("lvl").textContent="Level "+lv;
+  $("lb").style.width=(lv>=100?100:(t-cu)/(nx-cu)*100)+"%";
+  $("lt").textContent=fmt(t-cu)+" / "+fmt(nx-cu)+" XP in this level";$("ln").textContent=lv>=100?"Max":fmt(nx-t)+" to Lv "+(lv+1);
+  $("chooseEvo").className=I.pend?"":"hide";
+  if(I.pend){$("eb").style.width="100%";$("et").textContent="Eevee is ready to evolve";$("ep").textContent="100%"}
+  else if(I.next){var a=need(I.cur[2]),b=need(I.next[2]),p=Math.min(100,Math.max(0,(t-a)/(b-a)*100));
+    $("eb").style.width=p+"%";$("et").textContent=fmt(b-t)+" XP to "+(S.setup.poke==="eevee"?"evolve":I.next[0]+" (Lv "+I.next[2]+")");$("ep").textContent=p.toFixed(1)+"%"}
+  else{$("eb").style.width="100%";$("et").textContent=I.st.length===1?"This Pokémon doesn't evolve":"Final form reached";$("ep").textContent="100%"}
+  var ms=pd(S.setup.examDate)-pd(iso(new Date())),d=Math.max(0,Math.round(ms/864e5));
+  $("tot").textContent=fmt(t);$("dl").textContent=d;
+  $("pc").textContent=d>0?(Math.max(0,finXP(I)-t)/d).toFixed(1):"0";
+  var td=iso(new Date());$("td").textContent=fmt(S.logs.filter(function(l){return l.date===td}).reduce(function(a,l){return a+l.xp},0));
+  $("dateline").textContent="Today: "+fd(new Date())+" · "+S.setup.examName+": "+fd(pd(S.setup.examDate));
+  $("netLbl").textContent="Exam-specific (2x XP)";
+  renderRec();renderIns();
+}
+
+// ---------- add ----------
+TASKS.forEach(function(t,i){var o=el("option",null,t[0]+" ("+t[1]+" XP)");o.value=i;$("task").appendChild(o)});
+$("date").value=iso(new Date());
+function pv(){var q=Math.max(0,parseInt($("qty").value,10)||0);$("pv").textContent="+"+TASKS[+$("task").value][1]*q*($("net").checked?2:1)+" XP"}
+["task","qty","net"].forEach(function(i){$(i).addEventListener("input",pv)});pv();
+function addRows(rows){
+  var t0=total(),lb=lvOf(t0),sb=info(lb),g=0;
+  rows.forEach(function(r){r.id="r"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);S.logs.push(r);g+=r.xp});
+  save();render();var la=lvOf(total());celebrate(sb,info(la),lb,la,g);sync();
+}
+$("add").onclick=function(){
+  var q=parseInt($("qty").value,10)||0;if(q<1){toast("Enter a quantity");return}
+  var t=TASKS[+$("task").value],net=$("net").checked;
+  addRows([{date:$("date").value||iso(new Date()),topic:$("topic").value.trim(),task:t[0],qty:q,net:net,xp:t[1]*q*(net?2:1)}]);
+  $("qty").value=1;pv();
+};
+
+// ---------- bulk paste ----------
+var pending=[];
+function parse(text){
+  var ok=[],bad=[];
+  text.split(/\r?\n/).forEach(function(line){
+    line=line.trim();if(!line)return;
+    var toks=(line.indexOf("\t")>-1?line.split("\t"):line.split(/[,|]/)).map(function(x){return x.trim()}).filter(Boolean);
+    var date=null,qty=null,net=null,unk=[];
+    toks.forEach(function(t){var m;
+      if(m=t.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/))date=m[1]+"-"+p2(m[2])+"-"+p2(m[3]);
+      else if(m=t.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/))date=m[3]+"-"+p2(m[2])+"-"+p2(m[1]);
+      else if(/^\d+$/.test(t)){if(qty===null)qty=+t}
+      else if(/^\d+x$/i.test(t)){}
+      else if(/^(yes|y|true|exam|2x)$/i.test(t))net=true;
+      else if(/^(no|n|false|1x)$/i.test(t))net=false;
+      else unk.push(t)});
+    var best=-1,bt=-1;
+    unk.forEach(function(t,j){ORDER.forEach(function(k,pos){if((best<0||pos<best)&&TASKS[k][2].test(t.toLowerCase())){best=pos;bt=j}})});
+    if(bt<0){bad.push(line+"  (no task found)");return}
+    var k=ORDER[best],topic=unk.filter(function(_,j){return j!==bt}).join(" · ");
+    if(date&&isNaN(pd(date))){bad.push(line+"  (bad date)");return}
+    var n=net===null?$("net").checked:net,q=qty===null?1:qty;if(q<1){bad.push(line+"  (bad quantity)");return}
+    ok.push({date:date||$("date").value||iso(new Date()),topic:topic,task:TASKS[k][0],qty:q,net:n,xp:TASKS[k][1]*q*(n?2:1)});
+  });
+  ok.sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:0});
+  return {ok:ok,bad:bad};
+}
+$("chk").onclick=function(){
+  var r=parse($("bulk").value),box=$("bprev");box.textContent="";pending=r.ok;
+  var xp=r.ok.reduce(function(a,x){return a+x.xp},0);
+  box.appendChild(el("div","pv",r.ok.length+" ready · "+fmt(xp)+" XP"+(r.bad.length?" · "+r.bad.length+" skipped":"")));
+  r.ok.slice(0,8).forEach(function(x){box.appendChild(el("div","sub",x.date+" · "+x.task+" ×"+x.qty+(x.net?" (2x)":"")+(x.topic?" · "+x.topic:"")))});
+  if(r.ok.length>8)box.appendChild(el("div","sub","…and "+(r.ok.length-8)+" more"));
+  r.bad.forEach(function(x){box.appendChild(el("div","bad",x))});
+  var b=$("badd");b.className=r.ok.length?"":"hide";b.textContent="Add all "+r.ok.length+" records";
+};
+$("badd").onclick=function(){if(!pending.length)return;var n=pending.length;addRows(pending);pending=[];$("bulk").value="";$("bprev").textContent="";$("badd").className="hide";toast(n+" records added")};
+
+// ---------- records ----------
+function renderRec(){
+  var q=$("srch").value.trim().toLowerCase(),box=$("rl");box.textContent="";
+  var L=S.logs.filter(function(l){return !q||(l.topic+" "+l.task).toLowerCase().indexOf(q)>-1})
+    .sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:0}).slice(0,200);
+  if(!L.length){box.appendChild(el("div","sub",S.logs.length?"No matches.":"Nothing logged yet."));return}
+  var last="";
+  L.forEach(function(l){
+    if(l.date!==last){last=l.date;box.appendChild(el("div","dh",l.date))}
+    var r=el("div","rec"),t=el("div","t"),a=el("div",null,(l.topic?l.topic+" · ":"")+l.task+" ×"+l.qty+(l.net?" (2x)":""));
+    t.appendChild(a);var x=el("div","xp","+"+l.xp),d=el("button","g sm","Delete");
+    d.onclick=function(){if(!d.classList.contains("arm")){d.classList.add("arm");d.textContent="Sure?";setTimeout(function(){d.classList.remove("arm");d.textContent="Delete"},2500);return}
+      S.logs=S.logs.filter(function(z){return z.id!==l.id});save();render();sync()};
+    r.appendChild(t);r.appendChild(x);r.appendChild(d);box.appendChild(r)});
+}
+$("srch").addEventListener("input",renderRec);
+
+// ---------- tabs ----------
+var tabs=document.querySelectorAll(".tab");
+tabs.forEach(function(t){t.onclick=function(){["vHome","vAdd","vIns","vRec","vMore"].forEach(function(v){$(v).className=v===t.getAttribute("data-v")?"":"hide"});
+  tabs.forEach(function(x){x.className="tab"+(x===t?" on":"")});window.scrollTo(0,0);if(t.getAttribute("data-v")==="vMore")moreInit()}});
+$("chooseEvo").onclick=function(){chooseEvo()};
+
+// ---------- more: settings, backup, leaderboard ----------
+function moreInit(){$("sName").value=S.setup.name||"";$("sExam").value=S.setup.examName;$("sDate").value=S.setup.examDate;lbUI()}
+$("sSave").onclick=function(){if(!$("sDate").value){toast("Pick an exam date");return}
+  S.setup.name=$("sName").value.trim().slice(0,20);S.setup.examName=$("sExam").value.trim()||"My exam";S.setup.examDate=$("sDate").value;save();render();sync();toast("Saved")};
+$("bCopy").onclick=function(){var b=$("bk");b.value=JSON.stringify(S);b.select();try{document.execCommand("copy");toast("Backup copied")}catch(e){toast("Select and copy the text")}};
+$("bFile").onclick=function(){try{var u=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:"application/json"})),a=el("a");a.href=u;a.download="levelup-backup-"+iso(new Date())+".json";document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},3000)}catch(e){toast("Use Copy backup instead")}};
+$("bRest").onclick=function(){var b=$("bRest");
+  if(!b.classList.contains("arm")){b.classList.add("arm");b.textContent="Tap again to replace current data";setTimeout(function(){b.classList.remove("arm");b.textContent="Restore (replaces current data)"},3000);return}
+  try{var d=JSON.parse($("bk").value);if(!d||!Array.isArray(d.logs)||!d.setup||!(POK[d.setup.poke]||(d.setup.poke==="custom"&&Array.isArray(d.setup.custom)&&d.setup.custom.length)))throw 0;S=d;if(!S.board)S.board=null;save();render();moreInit();toast("Backup restored")}catch(e){toast("That backup text is not valid")}};
+$("reset").onclick=function(){var b=$("reset");
+  if(!b.classList.contains("arm")){b.classList.add("arm");b.textContent="Tap again to delete everything";setTimeout(function(){b.classList.remove("arm");b.textContent="Reset everything"},3000);return}
+  S={logs:[],setup:null,board:null};save();setup()};
+
+function lbUI(){
+  var j=S.board&&S.board.on;
+  $("lbNote").textContent=!BOARD_URL?"Not switched on for this site yet. Your stats stay private either way.":j?"You're on the board. Others see only your display name, Pokémon and level, never XP or logs.":"Hidden by default. If you join, others see only your display name, Pokémon and level. No XP, no logs, no chat.";
+  $("lbJoin").className=(BOARD_URL&&!j)?"g":"hide";$("lbRef").className=j?"g":"hide";$("lbLeave").className=j?"g":"hide";
+  if(!j)$("lbList").textContent="";
+}
+function fetchJ(path,opt){return fetch(BOARD_URL+path,opt).then(function(r){if(!r.ok)throw 0;return r.json()})}
+function sync(){
+  if(!BOARD_URL||!S.board||!S.board.on)return;
+  var lv=lvOf(total());
+  fetchJ("/board/"+S.board.uid+".json",{method:"PUT",body:JSON.stringify({name:(S.setup.name||"Trainer").slice(0,20),poke:info(lv).cur[0],lvl:lv})}).catch(function(){});
+}
+function lbLoad(){
+  fetchJ("/board.json").then(function(d){var box=$("lbList");box.textContent="";
+    Object.keys(d||{}).map(function(k){return d[k]}).filter(function(x){return x&&typeof x.lvl==="number"}).sort(function(a,b){return b.lvl-a.lvl}).slice(0,50).forEach(function(x,i){
+      var r=el("div","lb");r.appendChild(el("span",null,"#"+(i+1)));r.appendChild(el("b",null,String(x.name).slice(0,20)));r.appendChild(el("span",null,String(x.poke).slice(0,20)));r.appendChild(el("span",null,"Lv "+x.lvl));box.appendChild(r)})
+  }).catch(function(){$("lbList").textContent="Couldn't load the leaderboard.";});
+}
+$("lbJoin").onclick=function(){S.board={on:true,uid:"u"+Date.now().toString(36)+Math.random().toString(36).slice(2,8)};
+  if(!S.setup.name){S.setup.name=($("sName").value.trim()||"Trainer").slice(0,20)}save();lbUI();sync();setTimeout(lbLoad,600)};
+$("lbRef").onclick=lbLoad;
+$("lbLeave").onclick=function(){var u=S.board.uid;S.board={on:false,uid:u};save();fetchJ("/board/"+u+".json",{method:"DELETE"}).catch(function(){});lbUI()};
+
+// ---------- first-run setup ----------
+function setup(){
+  var pick="snivy",g=el("div","pk"),cf=el("div","hide");
+  function sel(k,b){pick=k;Array.prototype.forEach.call(g.children,function(c){c.className=""});b.className="on";cf.className=k==="custom"?"":"hide"}
+  Object.keys(POK).forEach(function(k){var b=el("button",k===pick?"on":"");b.appendChild(el("span",null,POK[k][0][1]));b.appendChild(document.createTextNode(POK[k][0][0]));b.onclick=function(){sel(k,b)};g.appendChild(b)});
+  var cb=el("button");cb.appendChild(el("span",null,"✏️"));cb.appendChild(document.createTextNode("Custom"));cb.onclick=function(){sel("custom",cb)};g.appendChild(cb);
+  function inp(ph){var i=el("input");i.type="text";i.placeholder=ph;i.maxLength=20;i.style.marginTop="8px";cf.appendChild(i);return i}
+  var c0=inp("Your Pokémon's name"),c1=inp("1st evolution (leave empty if none)"),c2=inp("2nd evolution (leave empty if none)");
+  var n=el("input");n.type="text";n.placeholder="Display name (optional)";n.maxLength=20;
+  var x=el("input");x.type="text";x.placeholder="Your exam, e.g. NEET, JEE, UPSC, CSIR NET";x.maxLength=40;
+  var d=el("input");d.type="date";var y=new Date();y.setFullYear(y.getFullYear()+1);d.value=iso(y);
+  var go=el("button",null,"Start my journey");
+  go.onclick=function(){
+    if(!d.value){toast("Pick your exam date");return}
+    var cu=null;
+    if(pick==="custom"){cu=[c0,c1,c2].map(function(i){return i.value.trim()}).filter(Boolean);if(!c0.value.trim()){toast("Enter your Pokémon's name");return}}
+    S.setup={poke:pick,custom:cu,name:n.value.trim(),examName:x.value.trim()||"My exam",examDate:d.value,evo:null};save();closeModal();render()};
+  var l1=el("label",null,"Exam name"),l2=el("label",null,"Exam date");l1.style.textAlign=l2.style.textAlign="left";
+  modal([el("div","ovT","Choose your starter"),el("div","sub","No sign-up needed. Everything stays on this device."),g,cf,n,l1,x,l2,d,go]);
+}
+
+// ---------- insights ----------
+var MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],mode="week",NS="http://www.w3.org/2000/svg";
+function grp(name){for(var i=0;i<TASKS.length;i++)if(TASKS[i][0]===name)return i<3?0:i<5?1:2;return 0}
+function monOf(d){var x=new Date(d.getTime());x.setDate(x.getDate()-((x.getDay()+6)%7));return x}
+function kOf(s){return mode==="week"?iso(monOf(pd(s))):s.slice(0,7)}
+function periods(){var n=mode==="week"?8:6,o=[],now=new Date();now.setHours(12,0,0,0);
+  for(var i=n-1;i>=0;i--){if(mode==="week"){var m=monOf(now);m.setDate(m.getDate()-7*i);o.push({key:iso(m),label:m.getDate()+" "+MON[m.getMonth()],days:7})}
+    else{var d=new Date(now.getFullYear(),now.getMonth()-i,15,12);o.push({key:iso(d).slice(0,7),label:MON[d.getMonth()],days:new Date(d.getFullYear(),d.getMonth()+1,0).getDate()})}}
+  return o}
+function se(n,a,t){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;return e}
+function stat(box,v,l){var d=el("div","stat"),b=el("b",null,v);d.appendChild(b);d.appendChild(el("span",null,l));box.appendChild(d)}
+function renderIns(){
+  if(!S.setup)return;
+  var P=periods(),by={};P.forEach(function(p){by[p.key]={g:[0,0,0],xp:0,net:0,q:{}}});
+  S.logs.forEach(function(l){var b=by[kOf(l.date)];if(!b)return;b.g[grp(l.task)]+=l.xp;b.xp+=l.xp;if(l.net)b.net+=l.xp;var q=b.q[l.task]||(b.q[l.task]={n:0});q.n+=l.qty});
+  var cur=by[P[P.length-1].key],prev=by[P[P.length-2].key],u=mode==="week"?"week":"month";
+  var t=total(),I=info(lvOf(t)),dl=Math.max(1,Math.round((pd(S.setup.examDate)-pd(iso(new Date())))/864e5)),pace=Math.max(0,finXP(I)-t)/dl;
+  var cut=new Date();cut.setDate(cut.getDate()-28);var cs=iso(cut),rec=0;S.logs.forEach(function(l){if(l.date>cs)rec+=l.xp});
+  var pl=lvOf(t+rec/28*dl);
+  $("proj").textContent=rec>0?"At your last-28-day pace ("+(rec/28).toFixed(1)+" XP/day) you'd be Lv "+pl+" ("+info(pl).cur[0]+") by exam day. Needed for final form: "+pace.toFixed(1)+" XP/day.":"Log a few days and your projected exam-day level shows here.";
+  var st=$("istats");st.textContent="";var chg=prev.xp>0?Math.round((cur.xp-prev.xp)/prev.xp*100):null;
+  stat(st,fmt(cur.xp),"XP this "+u);stat(st,chg===null?"–":(chg>0?"+":"")+chg+"%","vs last "+u);
+  var ds={},pdx={},best={xp:0,date:""};S.logs.forEach(function(l){if(l.xp>0){ds[l.date]=1;pdx[l.date]=(pdx[l.date]||0)+l.xp}});
+  for(var k in pdx)if(pdx[k]>best.xp)best={xp:pdx[k],date:k};
+  var act=0;Object.keys(ds).forEach(function(k){if(kOf(k)===P[P.length-1].key)act++});stat(st,act,"active days this "+u);
+  var sk=0,c=new Date();c.setHours(12,0,0,0);if(!ds[iso(c)])c.setDate(c.getDate()-1);while(ds[iso(c)]){sk++;c.setDate(c.getDate()-1)}
+  stat(st,sk+" day"+(sk===1?"":"s"),"current streak");stat(st,cur.xp?Math.round(cur.net/cur.xp*100)+"%":"–","XP from exam-specific");
+  stat(st,best.xp?fmt(best.xp):"–","best day"+(best.date?" ("+best.date.slice(5)+")":""));
+  $("chartTitle").textContent="XP per "+u;var svg=$("chart");svg.textContent="";
+  var W=320,H=180,L=32,R=8,T=10,B=24,pw=W-L-R,ph=H-T-B,mx=0;
+  P.forEach(function(p){mx=Math.max(mx,by[p.key].xp,pace*p.days)});if(mx<=0)mx=10;mx=Math.ceil(mx*1.1/10)*10;
+  function Y(v){return T+ph-v/mx*ph}
+  [0,.5,1].forEach(function(f){var y=Y(mx*f);svg.appendChild(se("line",{x1:L,x2:W-R,y1:y,y2:y,"class":"gl"}));svg.appendChild(se("text",{x:L-4,y:y+3,"text-anchor":"end"},fmt(mx*f)))});
+  var bw=pw/P.length,cols=["var(--c1)","var(--c2)","var(--c3)"];
+  P.forEach(function(p,i){var b=by[p.key],x=L+i*bw+bw*.18,w=bw*.64,acc=0;
+    b.g.forEach(function(v,gi){if(v>0){svg.appendChild(se("rect",{x:x,y:Y(acc+v),width:w,height:v/mx*ph,rx:2,fill:cols[gi]}));acc+=v}});
+    if(b.xp>0)svg.appendChild(se("text",{x:x+w/2,y:Y(b.xp)-3,"text-anchor":"middle"},fmt(b.xp)));
+    svg.appendChild(se("text",{x:x+w/2,y:H-8,"text-anchor":"middle"},p.label));
+    if(pace>0){var ty=Y(pace*p.days);svg.appendChild(se("line",{x1:L+i*bw+2,x2:L+(i+1)*bw-2,y1:ty,y2:ty,"class":"tg"}))}});
+  $("mixTitle").textContent="Task mix this "+u+" (vs last "+u+")";var mb=$("mix");mb.textContent="";var any=false,mq=1;
+  TASKS.forEach(function(t){mq=Math.max(mq,(cur.q[t[0]]||{n:0}).n,(prev.q[t[0]]||{n:0}).n)});
+  TASKS.forEach(function(t){var a=cur.q[t[0]]||{n:0},p=prev.q[t[0]]||{n:0};if(!a.n&&!p.n)return;any=true;
+    var r=el("div","mix"),m=el("div","mb"),f=el("div");f.style.width=a.n/mq*100+"%";m.appendChild(f);
+    r.appendChild(el("div","nm",t[0]));r.appendChild(m);r.appendChild(el("div","mv",a.n+" (was "+p.n+")"));mb.appendChild(r)});
+  if(!any)mb.appendChild(el("div","sub","Log some tasks and your pattern shows up here."));
+}
+$("mWeek").onclick=function(){mode="week";$("mWeek").className="on";$("mMonth").className="";renderIns()};
+$("mMonth").onclick=function(){mode="month";$("mMonth").className="on";$("mWeek").className="";renderIns()};
+
+// ---------- boot ----------
+var st=document.createElement("style");st.textContent="@keyframes p{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}@media (prefers-reduced-motion:reduce){.ovE{animation:none!important}}";document.head.appendChild(st);
+var lastT=iso(new Date());
+function tick(){var t=iso(new Date());if(t!==lastT){if($("date").value===lastT)$("date").value=t;lastT=t}if(S.setup)render()}
+document.addEventListener("visibilitychange",function(){if(!document.hidden)tick()});window.addEventListener("focus",tick);setInterval(tick,60000);
+if(S.setup)render();else setup();
+})();
+</script>
+</body>
+</html>
